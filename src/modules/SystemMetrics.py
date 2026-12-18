@@ -19,10 +19,10 @@ class SystemMetrics:
         diskUsed = GaugeMetricFamily("wgd_disk_usage_bytes", "Total disk bytes used", labels=["device", "mountpoint"])
         diskFree = GaugeMetricFamily("wgd_disk_free_bytes", "Total disk bytes free", labels=["device", "mountpoint"])
         diskPercentUsage = GaugeMetricFamily("wgd_disk_usage_percent", "Total disk percent used", labels=["device", "mountpoint"])
-        networkBytes = CounterMetricFamily("wgd_network_total_bytes", "Total bytes transferred", labels=["interface", "direction"])
-        networkPackets = CounterMetricFamily("wgd_network_total_packets", "Total packets transferred", labels=["interface", "direction"])
-        networkErrors = CounterMetricFamily("wgd_network_total_errors", "Total packet errors", labels=["interface", "direction"])
-        networkDrop = CounterMetricFamily("wgd_network_total_drops", "Total packet drops", labels=["interface", "direction"])
+        networkBytes = CounterMetricFamily("wgd_network_bytes", "Total bytes transferred", labels=["interface", "direction"])
+        networkPackets = CounterMetricFamily("wgd_network_packets", "Total packets transferred", labels=["interface", "direction"])
+        networkErrors = CounterMetricFamily("wgd_network_errors", "Total packet errors", labels=["interface", "direction"])
+        networkDrop = CounterMetricFamily("wgd_network_drops", "Total packet drops", labels=["interface", "direction"])
 
         process = [
             threading.Thread(target=self.sampleCpu), 
