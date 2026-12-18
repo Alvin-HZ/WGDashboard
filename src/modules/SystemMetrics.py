@@ -46,9 +46,9 @@ class SystemMetrics:
 
         try:
             virtualMemory = psutil.virtual_memory()
-            memoryTotal.add_metric(["virtual"], virtualMemory["total"])
-            memoryAvailable.add_metric(["virtual"], virtualMemory["available"])
-            memoryUsage.add_metric(["virtual"], virtualMemory["percent"])
+            memoryTotal.add_metric(["virtual"], virtualMemory.total)
+            memoryAvailable.add_metric(["virtual"], virtualMemory.available)
+            memoryUsage.add_metric(["virtual"], virtualMemory.percent)
         except Exception as e:
             current_app.logger.error("Get virtual memory percent error", e)
 
