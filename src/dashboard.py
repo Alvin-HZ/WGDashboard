@@ -15,6 +15,8 @@ from icmplib import ping, traceroute
 from flask.json.provider import DefaultJSONProvider
 from itertools import islice
 
+from prometheus_client import CollectorRegistry, CONTENT_TYPE_LATEST, generate_latest
+
 from sqlalchemy import RowMapping
 
 from modules.Utilities import (
@@ -33,6 +35,7 @@ from modules.DashboardConfig import DashboardConfig
 from modules.WireguardConfiguration import WireguardConfiguration
 from modules.AmneziaConfiguration import AmneziaConfiguration
 from modules.DashboardOIDC import DashboardOIDC
+from modules.SystemMetrics import SystemMetrics
 
 from client import createClientBlueprint
 
@@ -1848,7 +1851,20 @@ def API_WebHooks_GetWebHookSessions():
         return ResponseObject(False, "Webhook does not exist")
     
     return ResponseObject(data=DashboardWebHooks.GetWebHookSessions(webHook))
+
+'''
+Metrics
+'''
+
+MetricsRegistry = CollectorRegistry()
+MetricsRegistry.register(SystemMetrics())
     
+@app.get(f'{APP_PREFIX}/metrics')
+def metrics():
+    response = Flask.make_response(app, generate_latest(MetricsRegistry))
+    response.status_code = 200
+    response.content_type = CONTENT_TYPE_LATEST
+    return response
 
 '''
 Index Page
