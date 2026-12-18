@@ -1,10 +1,23 @@
-import psutil
+import threading, psutil
 from flask import current_app
 
 from prometheus_client.metrics_core import GaugeMetricFamily, CounterMetricFamily
 
 
 class SystemMetrics:
+    def __init__(self):
+        self.cpuUsage = 0
+        self.cpuPerCoreUsage = [0];
+
+        process = [
+            threading.Thread(target=self.sampleCpu), 
+            threading.Thread(target=self.sampleCpuPerCore),
+        ]
+        for p in process:
+            p.start()
+        for p in process:
+            p.join()
+    
     def collect(self):
         cpu = GaugeMetricFamily("wgd_cpu_usage_percent", "Percent CPU usage")
         cpuPerCore = GaugeMetricFamily("wgd_cpu_usage_percent_per_cpu", "CPU usage per core", labels=["cpu"])
@@ -20,13 +33,22 @@ class SystemMetrics:
         networkErrors = CounterMetricFamily("wgd_network_total_errors", "Total packet errors", labels=["interface", "direction"])
         networkDrop = CounterMetricFamily("wgd_network_total_drops", "Total packet drops", labels=["interface", "direction"])
 
+        process = [
+            threading.Thread(target=self.sampleCpu), 
+            threading.Thread(target=self.sampleCpuPerCore),
+        ]
+        for p in process:
+            p.start()
+        for p in process:
+            p.join()
+            
         try:
-            cpu.add_metric([],psutil.cpu_percent(interval=1)) 
+            cpu.add_metric([],self.cpuUsage) 
         except Exception as e:
             current_app.logger.error("Get CPU Percent error", e)
             
         try:
-            for core,usage in enumerate(psutil.cpu_percent(interval=1, percpu=True)):
+            for core,usage in enumerate(self.cpuPerCoreUsage):
                 cpuPerCore.add_metric([str(core)], usage)
         except Exception as e:
             current_app.logger.error("Get Per CPU Percent error", e)
@@ -89,3 +111,9 @@ class SystemMetrics:
         yield networkPackets
         yield networkErrors
         yield networkDrop
+
+    def sampleCpu(self):
+        self.cpuUsage = psutil.cpu_percent(interval=1)
+
+    def sampleCpuPerCore(self):
+        self.cpuPerCoreUsage = psutil.cpu_percent(interval=1, percpu=True);
