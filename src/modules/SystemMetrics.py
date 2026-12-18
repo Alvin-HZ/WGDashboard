@@ -5,18 +5,16 @@ from prometheus_client.metrics_core import GaugeMetricFamily, CounterMetricFamil
 
 
 class SystemMetrics:
-    def __init__(self):
-        
     def collect(self):
         cpu = GaugeMetricFamily("wgd_cpu_usage_percent", "Percent CPU usage")
         cpuPerCore = GaugeMetricFamily("wgd_cpu_usage_percent_per_cpu", "CPU usage per core", labels=["cpu"])
         memoryTotal = GaugeMetricFamily("wgd_memory_total_bytes", "Total memory", labels=["memory_type"])
         memoryAvailable = GaugeMetricFamily("wgd_memory_available_bytes", "Total memory available", labels=["memory_type"])
         memoryUsage = GaugeMetricFamily("wgd_memory_usage_percent", "Percent memory used", labels=["memory_type"])
-        diskTotal = GaugeMetricFamily("wgd_disk_total_bytes", "Total disk bytes available", labels=["device"])
-        diskUsed = GaugeMetricFamily("wgd_disk_usage_bytes", "Total disk bytes used", labels=["device"])
-        diskFree = GaugeMetricFamily("wgd_disk_free_bytes", "Total disk bytes free", labels=["device"])
-        diskPercentUsage = GaugeMetricFamily("wgd_disk_usage_percent", "Total disk percent used", labels=["device"])
+        diskTotal = GaugeMetricFamily("wgd_disk_total_bytes", "Total disk bytes available", labels=["device", "mountpoint"])
+        diskUsed = GaugeMetricFamily("wgd_disk_usage_bytes", "Total disk bytes used", labels=["device", "mountpoint"])
+        diskFree = GaugeMetricFamily("wgd_disk_free_bytes", "Total disk bytes free", labels=["device", "mountpoint"])
+        diskPercentUsage = GaugeMetricFamily("wgd_disk_usage_percent", "Total disk percent used", labels=["device", "mountpoint"])
         networkBytes = CounterMetricFamily("wgd_network_total_bytes", "Total bytes transferred", labels=["interface", "direction"])
         networkPackets = CounterMetricFamily("wgd_network_total_packets", "Total packets transferred", labels=["interface", "direction"])
         networkErrors = CounterMetricFamily("wgd_network_total_errors", "Total packet errors", labels=["interface", "direction"])
@@ -29,7 +27,7 @@ class SystemMetrics:
             
         try:
             for core,usage in enumerate(psutil.cpu_percent(interval=1, percpu=True)):
-                cpuPerCore.add_metric([core], usage)
+                cpuPerCore.add_metric([str(core)], usage)
         except Exception as e:
             current_app.logger.error("Get Per CPU Percent error", e)
 
@@ -54,10 +52,10 @@ class SystemMetrics:
             for partition in partitions:
                 try:
                     diskUsage = psutil.disk_usage(partition.mountpoint)
-                    diskTotal.add_metric([partition.device], diskUsage.total)
-                    diskUsed.add_metric([partition.device], diskUsage.used)
-                    diskFree.add_metric([partition.device], diskUsage.free)
-                    diskPercentUsage.add_metric([partition.device], diskUsage.percent)
+                    diskTotal.add_metric([partition.device, partition.mountpoint], diskUsage.total)
+                    diskUsed.add_metric([partition.device, partition.mountpoint], diskUsage.used)
+                    diskFree.add_metric([partition.device, partition.mountpoint], diskUsage.free)
+                    diskPercentUsage.add_metric([partition.device, partition.mountpoint], diskUsage.percent)
                 except Exception as e:
                     current_app.logger.error("Get Disk usage error", e)
                 
