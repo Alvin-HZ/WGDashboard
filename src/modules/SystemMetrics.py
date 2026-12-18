@@ -8,15 +8,6 @@ class SystemMetrics:
     def __init__(self):
         self.cpuUsage = 0
         self.cpuPerCoreUsage = [0];
-
-        process = [
-            threading.Thread(target=self.sampleCpu), 
-            threading.Thread(target=self.sampleCpuPerCore),
-        ]
-        for p in process:
-            p.start()
-        for p in process:
-            p.join()
     
     def collect(self):
         cpu = GaugeMetricFamily("wgd_cpu_usage_percent", "Percent CPU usage")
