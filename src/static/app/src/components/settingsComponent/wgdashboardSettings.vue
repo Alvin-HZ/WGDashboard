@@ -10,6 +10,7 @@ import DashboardIPPortInput from "@/components/settingsComponent/dashboardIPPort
 import AccountSettingsMFA from "@/components/settingsComponent/accountSettingsMFA.vue";
 import AccountSettingsInputUsername from "@/components/settingsComponent/accountSettingsInputUsername.vue";
 import DashboardEmailSettings from "@/components/settingsComponent/dashboardEmailSettings.vue";
+import DashboardMetricsSettings from "@/components/settingsComponent/dashboardMetricsSettings.vue";
 import DashboardWebHooks from "@/components/settingsComponent/dashboardWebHooks.vue";
 
 const dashboardConfigurationStore = DashboardConfigurationStore()
@@ -77,6 +78,7 @@ const dashboardConfigurationStore = DashboardConfigurationStore()
 		</div>
 
 		<DashboardAPIKeys></DashboardAPIKeys>
+		<DashboardMetricsSettings></DashboardMetricsSettings>
 		<DashboardEmailSettings></DashboardEmailSettings>
 	</div>
 </template>
