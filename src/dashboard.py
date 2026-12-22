@@ -288,7 +288,7 @@ def auth_req():
             ]
             
             if request.path == f'{appPrefix}/metrics':
-                if DashboardConfig.GetConfig("Server", "metrics_enabled")[1] == False:
+                if DashboardConfig.GetConfig("Metrics", "metrics_enabled")[1] == False:
                     response = Flask.make_response(app, {
                         "status": False,
                         "message": "Metrics is not enabled",
@@ -299,7 +299,7 @@ def auth_req():
                     return response
                     
                 metricsApiKey = d.get('wg-metrics-apikey')
-                if metricsApiKey != DashboardConfig.GetConfig("Server", "metrics_api_key")[1]:
+                if metricsApiKey != DashboardConfig.GetConfig("Metrics", "metrics_api_key")[1]:
                     response = Flask.make_response(app, {
                         "status": False,
                         "message": "API Key does not exist",

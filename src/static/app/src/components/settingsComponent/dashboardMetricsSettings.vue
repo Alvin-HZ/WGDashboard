@@ -5,13 +5,13 @@ import {fetchPost} from "@/utilities/fetch.js";
 import {computed, ref} from "vue";
 const store = DashboardConfigurationStore()
 
-const metricsEnabled = ref(store.Configuration.Server.metrics_enabled)
-const metricsApiKey = ref(store.Configuration.Server.metrics_api_key)
+const metricsEnabled = ref(store.Configuration.Metrics.metrics_enabled)
+const metricsApiKey = ref(store.Configuration.Metrics.metrics_api_key)
 const saving = ref(false)
 
 const hasChanges = computed(() => {
-	return metricsEnabled.value !== store.Configuration.Server.metrics_enabled ||
-		metricsApiKey.value !== store.Configuration.Server.metrics_api_key
+	return metricsEnabled.value !== store.Configuration.Metrics.metrics_enabled ||
+		metricsApiKey.value !== store.Configuration.Metrics.metrics_api_key
 })
 
 const saveSettings = async () => {
@@ -24,12 +24,12 @@ const saveSettings = async () => {
 	let failed = false
 
 	await Promise.all(updates.map(([key, value]) => fetchPost("/api/updateDashboardConfigurationItem", {
-		section: "Server",
+		section: "Metrics",
 		key: key,
 		value: value
 	}, (res) => {
 		if (res.status){
-			store.Configuration.Server[key] = res.data
+			store.Configuration.Metrics[key] = res.data
 		}else{
 			failed = true
 			store.newMessage("Server", res.message ?? "Metrics settings failed to save", "danger")

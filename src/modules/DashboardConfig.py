@@ -43,7 +43,9 @@ class DashboardConfig:
                 "dashboard_sort": "status",
                 "dashboard_theme": "dark",
                 "dashboard_api_key": "false",
-                "dashboard_language": "en-US",
+                "dashboard_language": "en-US"
+            },
+            "Metrics": {
                 "metrics_enabled": False,
                 "metrics_api_key": ""
             },
