@@ -285,7 +285,28 @@ def auth_req():
                 f'{appPrefix}/api/oidc/providers',
                 f'{appPrefix}/api/oidc/authenticate',
             ]
-        
+            
+            if request.path == f'{appPrefix}/metrics':
+                if DashboardConfig.GetConfig("Server", "metrics_enabled")[1] == False:
+                    response = Flask.make_response(app, {
+                        "status": False,
+                        "message": "Metrics is not enabled",
+                        "data": None
+                    })
+                    response.content_type = "application/json"
+                    response.status_code = 401
+                    return response
+                    
+                metricsApiKey = d.get('wg-metrics-apikey')
+                if metricsApiKey != DashboardConfig.GetConfig("Server", "metrics_api_key")[1]:
+                    response = Flask.make_response(app, {
+                        "status": False,
+                        "message": "API Key does not exist",
+                        "data": None
+                    })
+                    response.content_type = "application/json"
+                    response.status_code = 401
+                    return response
 
             if (    
                     ("username" not in session or session.get("role") != "admin")
