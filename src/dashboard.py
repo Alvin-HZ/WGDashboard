@@ -1879,7 +1879,8 @@ Metrics
 '''
 
 MetricsRegistry = CollectorRegistry()
-MetricsRegistry.register(SystemMetrics())
+if DashboardConfig.GetConfig("Metrics", "system_metrics")[1]:
+    MetricsRegistry.register(SystemMetrics())
     
 @app.get(f'{APP_PREFIX}/metrics')
 def metrics():

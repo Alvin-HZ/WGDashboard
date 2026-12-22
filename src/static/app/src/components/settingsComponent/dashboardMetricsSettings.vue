@@ -7,18 +7,21 @@ const store = DashboardConfigurationStore()
 
 const metricsEnabled = ref(store.Configuration.Metrics.metrics_enabled)
 const metricsApiKey = ref(store.Configuration.Metrics.metrics_api_key)
+const systemMetrics = ref(store.Configuration.Metrics.system_metrics)
 const saving = ref(false)
 
 const hasChanges = computed(() => {
 	return metricsEnabled.value !== store.Configuration.Metrics.metrics_enabled ||
-		metricsApiKey.value !== store.Configuration.Metrics.metrics_api_key
+		metricsApiKey.value !== store.Configuration.Metrics.metrics_api_key ||
+		systemMetrics.value !== store.Configuration.Metrics.system_metrics
 })
 
 const saveSettings = async () => {
 	saving.value = true
 	const updates = [
 		["metrics_enabled", metricsEnabled.value],
-		["metrics_api_key", metricsApiKey.value]
+		["metrics_api_key", metricsApiKey.value],
+		["system_metrics", systemMetrics.value]
 	]
 	let completed = 0
 	let failed = false
@@ -97,6 +100,21 @@ const generateMetricsApiKey = () => {
 									<LocaleText t="Generate"></LocaleText>
 								</button>
 							</div>
+						</div>
+					</div>
+					<div class="col-12">
+    					<label class="text-muted mb-1">
+    						<strong><small>
+    							<LocaleText t="Toggle individual metrics (requires restart)"></LocaleText>
+    						</small></strong>
+    					</label>
+						<div class="form-check mb-2 form-switch">
+							<input class="form-check-input" type="checkbox" role="switch"
+								   v-model="systemMetrics"
+								   id="system_metrics">
+							<label class="form-check-label" for="system_metrics">
+								<LocaleText t="Enable System Metrics"></LocaleText>
+							</label>
 						</div>
 					</div>
 					<div class="col-12">

@@ -47,6 +47,7 @@ class DashboardConfig:
             },
             "Metrics": {
                 "metrics_enabled": False,
+                "system_metrics": True,
                 "metrics_api_key": ""
             },
             "Peers": {
