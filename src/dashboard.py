@@ -284,6 +284,7 @@ def auth_req():
                 f'{appPrefix}/api/locale',
                 f'{appPrefix}/api/oidc/providers',
                 f'{appPrefix}/api/oidc/authenticate',
+                f'{appPrefix}/metrics',
             ]
             
             if request.path == f'{appPrefix}/metrics':
